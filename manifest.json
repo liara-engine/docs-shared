@@ -20,6 +20,7 @@
     "1.0.0": {
       "note": "Total rework with Astro for html generation"
     },
-    "1.1.0": {}
+    "1.1.0": {},
+    "1.2.0": { "note": "Added support for pre-release versions" }
   }
 }
