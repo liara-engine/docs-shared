@@ -30,12 +30,13 @@
  * a `dev` build stays deployed and keeps rendering this page for however
  * many releases ship after it.
  */
-import { isPreviewVersion, parseBase, readManifest, readRegistry } from '../index.mjs';
+import { isPrereleaseVersion, isPreviewVersion, parseBase, readManifest, readRegistry } from '../index.mjs';
 import { VERSION_BANNER_EXPLAIN, VERSION_BANNER_MESSAGES } from './version-banner-messages.js';
 
 const RELEASE_RE = /^\d+\.\d+\.\d+$/;
 
 function classify(version, latest) {
+    if (isPrereleaseVersion(version)) return 'prerelease';
     if (!latest || version === latest) return null;
     if (isPreviewVersion(version)) return 'preview';
     if (version === 'dev') return 'dev';
@@ -62,7 +63,7 @@ const kind = isNotFound ? null : classify(version, latest);
          data-pagefind-ignore
          data-liara-version-banner data-liara-repo={repo} data-liara-version={version}>
         <p class="liara-version-banner__text">
-            <span class="liara-version-banner__icon" aria-hidden="true">{kind === 'preview' ? '🧪' : kind === 'dev' ? '🛰️' : '📅'}</span>
+            <span class="liara-version-banner__icon" aria-hidden="true">{kind === 'preview' ? '🧪' : kind === 'prerelease' ? '🧬' : kind === 'dev' ? '🛰️' : '📅'}</span>
             <span class="liara-version-banner__message" data-liara-vb-message></span>
         </p>
         <div class="liara-version-banner__actions">
@@ -234,11 +235,13 @@ const kind = isNotFound ? null : classify(version, latest);
     }
 
     /* --- Preview build: periwinkle / info ------------------------------ */
-    .liara-version-banner--preview {
+    .liara-version-banner--preview,
+    .liara-version-banner--prerelease {
         background: var(--liara-semantic-info-bg);
         border-bottom-color: var(--liara-semantic-info-border);
     }
-    .liara-version-banner--preview .liara-version-banner__link {
+    .liara-version-banner--preview .liara-version-banner__link,
+    .liara-version-banner--prerelease .liara-version-banner__link {
         color: var(--liara-semantic-info-fg);
     }
 

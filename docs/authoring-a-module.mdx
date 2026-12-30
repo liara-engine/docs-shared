@@ -98,7 +98,9 @@ Other fields worth knowing:
 - `metadata.repo` is the GitHub repository name, and must match the module's
   entry in `modules-registry.json`.
 - `metadata.latest` is the version `latest` resolves to. Update it when you
-  cut a release.
+  cut a release. It never names a pre-release.
+- A pre-release, `2.0.0-alpha.1`, has no entry in `versions`. Only the `abi` of
+  `dev` may name one, when the module is being built against an ABI alpha.
 - A version's `note` (`"LTS"`, `"security fixes only"`) is shown under it in
   the version dropdown.
 - `kind` takes precedence over the module's `is_abi` / `meta` flags in the

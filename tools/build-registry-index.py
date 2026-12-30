@@ -31,6 +31,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from liara_versions import is_prerelease, sort_versions
+
 INDEX_NAME = "registry-index.json"
 REGISTRY_NAME = "modules-registry.json"
 
@@ -126,16 +128,19 @@ def annotate_deployment(module_dir: Path, versions: dict[str, dict]) -> None:
                 entry["reason"] = marker["reason"]
 
 
-def sort_versions(labels: list[str]) -> list[str]:
-    """`dev` first, then newest release first."""
-    def key(label: str):
-        if label == "dev":
-            return (0,)
-        try:
-            return (1, tuple(-int(part) for part in label.split(".")))
-        except ValueError:
-            return (2, label)
-    return sorted(labels, key=key)
+def add_online_prereleases(module_dir: Path, versions: dict[str, dict]) -> None:
+    """Lists the pre-release that is online, which no manifest declares.
+
+    A pre-release has no row in `manifest.json` (ADR 0020), so the site itself
+    is the only record that it is there. A retired one is left out, unlike a
+    retired release: alphas follow each other quickly, and the selector would
+    fill with entries nobody is looking for. Its tombstone still answers.
+    """
+    for directory in module_dir.iterdir():
+        label = directory.name
+        if (directory.is_dir() and is_prerelease(label) and label not in versions
+                and not (directory / REMOVED_MARKER).exists()):
+            versions[label] = {"abi": None, "note": None, "deployed": True, "prerelease": True}
 
 
 def build(site: Path, registry_path: Path) -> dict:
@@ -161,6 +166,7 @@ def build(site: Path, registry_path: Path) -> dict:
             metadata = manifest.get("metadata") or {}
             versions = normalise_versions(manifest)
             annotate_deployment(site / repo, versions)
+            add_online_prereleases(site / repo, versions)
             merged.update({
                 "deployed": True,
                 "name": metadata.get("name") or entry.get("name") or repo,
