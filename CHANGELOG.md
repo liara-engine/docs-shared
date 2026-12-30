@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/liara-engine/docs-shared/compare/v1.1.0...v1.2.0) (2026-12-30)
+
+
+### Features
+
+* document one pre-release at a time ([#36](https://github.com/liara-engine/docs-shared/issues/36)) ([6155f30](https://github.com/liara-engine/docs-shared/commit/6155f300f7814e05b859075522b8987f0c41481a))
+
 ## [1.1.0](https://github.com/liara-engine/docs-shared/compare/v1.0.0...v1.1.0) (2026-11-20)
 
 
