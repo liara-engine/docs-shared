@@ -23,8 +23,8 @@ major, or same minor while the major is 0 — falling back to the module's
 `latest`.
 
 Usage:
-    make-tombstone.py --site <site-dir> --repo NAME --version X.Y.Z
-                      [--reason TEXT] [--successor X.Y.Z]
+    make-tombstone.py --site <site-dir> --repo NAME --version X.Y.Z[-alpha.N]
+                      [--reason TEXT] [--successor X.Y.Z[-alpha.N]]
                       [--org liara-engine] [--dry-run]
 """
 
@@ -33,15 +33,15 @@ from __future__ import annotations
 import argparse
 import html
 import json
-import re
 import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from liara_versions import is_prerelease, parse, sort_versions
+
 MARKER_NAME = "removed.json"
 PREVIEW_PREFIX = "pr-"
-RELEASE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 
 
 # --------------------------------------------------------------- the site
@@ -52,11 +52,6 @@ def load_json(path: Path) -> dict | None:
             return json.load(handle)
     except (FileNotFoundError, json.JSONDecodeError):
         return None
-
-
-def parse(label: str) -> tuple[int, int, int] | None:
-    match = RELEASE.match(label)
-    return tuple(int(part) for part in match.groups()) if match else None
 
 
 def available_versions(module_dir: Path, exclude: str) -> list[str]:
@@ -73,19 +68,7 @@ def available_versions(module_dir: Path, exclude: str) -> list[str]:
     return found
 
 
-def sort_versions(labels: list[str]) -> list[str]:
-    """`dev` first, then newest release first — the pipeline's usual order."""
-    def key(label: str):
-        parsed = parse(label)
-        if label == "dev":
-            return (0,)
-        if parsed:
-            return (1, tuple(-part for part in parsed))
-        return (2, label)
-    return sorted(labels, key=key)
-
-
-def compatible_line(target: tuple[int, int, int], candidate: tuple[int, int, int]) -> bool:
+def compatible_line(target: tuple, candidate: tuple) -> bool:
     """Same ABI line: same major, or same minor while the major is 0.
 
     Mirrors `liara_version_provides()` at the precision a documentation link
@@ -99,7 +82,9 @@ def compatible_line(target: tuple[int, int, int], candidate: tuple[int, int, int
 
 def choose_successor(target: str, available: list[str], latest: str | None) -> str | None:
     ordered = sort_versions(available)
-    releases = [label for label in ordered if parse(label)]
+    # An alpha is compatible with nothing but itself, so it is never what a reader is sent to on
+    # compatibility grounds. retire-prereleases.py names its successor explicitly.
+    releases = [label for label in ordered if parse(label) and not is_prerelease(label)]
     parsed = parse(target)
 
     if parsed:

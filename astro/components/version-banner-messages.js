@@ -32,6 +32,16 @@ export const VERSION_BANNER_MESSAGES = {
         "Warning: the code behind this page is currently held together by two inline comments and sheer willpower.",
         "This page only exists because a webhook fired five minutes ago. Don't get too attached."
     ],
+    prerelease: [
+        "You're on an alpha. It is a real release, with a real tag and no promises whatsoever.",
+        "Alpha version. The next one may disagree with everything on this page.",
+        "This API has been published, which is not the same thing as being finished.",
+        "Pre-release docs. They self-destruct when the next alpha lands.",
+        "Alpha build: compatible with itself, and with nothing else in the known universe.",
+        "This version is one breaking change away from being history.",
+        "You are reading a rough draft with a version number.",
+        "Alpha ahead. The interface is still negotiating with its own past.",
+    ],
     dev: [
         "You're on a dev build. It's the bleeding edge, which is exciting until it isn't.",
         "Development version. This is where the magic happens, and sometimes where it breaks.",
@@ -100,6 +110,9 @@ export const VERSION_BANNER_EXPLAIN = {
         + 'It is temporary, may contain errors or unfinished content, and disappears '
         + 'when the request is merged or closed. For documentation you can rely on, '
         + 'use the latest released version.',
+    prerelease: 'This page documents an alpha of the next version. Anything in it may change before '
+        + 'the final version, and it is taken offline when the next alpha or that final version '
+        + 'is published. For an interface that will stay as described, use the latest release.',
     dev: "This page was built from the development branch. It may contain new features, "
         + "but also bugs, incomplete content, or breaking changes. It's useful if you want "
         + 'to see the latest work in progress, but for stable documentation, use the latest release.',

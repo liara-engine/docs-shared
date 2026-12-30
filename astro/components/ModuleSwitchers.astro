@@ -23,7 +23,7 @@
  * for as many instances as there are.
  */
 import LiaraSelect from './LiaraSelect.astro';
-import { isPreviewVersion, parseBase, readManifest, sortVersions } from '../index.mjs';
+import { isPrereleaseVersion, isPreviewVersion, parseBase, readManifest, sortVersions } from '../index.mjs';
 import registry from '../registry.json';
 
 interface Props {
@@ -57,6 +57,7 @@ function noteFor(label) {
 
 function badgeFor(label) {
     if (isPreviewVersion(label)) return 'preview';
+    if (isPrereleaseVersion(label)) return 'pre-release';
     return label === latest ? 'latest' : undefined;
 }
 
@@ -212,7 +213,9 @@ const currentModule = moduleOptions.find((option) => option.value === repo);
                     value: label,
                     label,
                     note: entry.note || (label === 'dev' ? 'continuous build' : undefined),
-                    badge: entry.removed ? 'retired' : label === module.latest ? 'latest' : undefined,
+                    badge: entry.removed ? 'retired'
+                        : entry.prerelease ? 'pre-release'
+                        : label === module.latest ? 'latest' : undefined,
                     href: `/${this.repo}/${label}/`,
                 };
             });

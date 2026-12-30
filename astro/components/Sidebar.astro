@@ -8,7 +8,7 @@
 import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
 import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
 import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
-import { isPreviewVersion, parseBase, readManifest, readRegistry } from '../index.mjs';
+import { isPrereleaseVersion, isPreviewVersion, parseBase, readManifest, readRegistry } from '../index.mjs';
 
 const { sidebar } = Astro.locals.starlightRoute;
 
@@ -20,6 +20,7 @@ const moduleName = manifest?.metadata?.name || registryEntry?.name || repo;
 const latest = manifest?.metadata?.latest ?? null;
 
 const note = isPreviewVersion(version) ? 'preview'
+    : isPrereleaseVersion(version) ? 'pre-release'
     : version === 'dev' ? 'in development'
     : latest && version !== latest ? 'older release'
     : null;

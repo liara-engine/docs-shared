@@ -246,6 +246,22 @@ Nothing is edited in the module's repository: the version stays in its
 manifest, and the next deploy of that module cannot resurrect pages that no
 longer exist.
 
+### Pre-releases retire themselves
+
+An alpha, `2.0.0-alpha.1`, is documented until something replaces it. Every
+deploy of a version runs `tools/retire-prereleases.py`, which retires each alpha
+that precedes it in SemVer order, in the same push. The next alpha does it, and
+so does the final version, which becomes the successor the tombstone names.
+
+Two things differ from a release retired by hand. A retired alpha leaves the
+version selector instead of staying there as `(retired)`, since alphas follow
+each other quickly. And because an alpha has no row in `manifest.json`, the
+navigation index lists the one that is online from the site itself.
+
+An alpha is never `latest`, so the search index does not cover it. The rules are
+[ADR 0020](/liara/latest/guides/adr/0020-pre-releases-between-two-abi-versions/)
+in `liara`.
+
 <Aside type="danger">
 `dev` and a module's own `latest` are refused unless `force` is set, because
 `/<module>/latest/` resolves through the manifest and would otherwise answer

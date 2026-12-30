@@ -67,6 +67,14 @@ export function isPreviewVersion(version) {
     return PREVIEW_VERSION.test(version ?? '');
 }
 
+/** A published alpha, `2.0.0-alpha.1`: a real version, unlike a preview, but
+ *  one that promises nothing and is retired when the next one is published. */
+const PRERELEASE_SUFFIX = /-alpha\.\d+$/;
+
+export function isPrereleaseVersion(version) {
+    return PRERELEASE_SUFFIX.test(version ?? '');
+}
+
 /**
  * Resolves the two paths Pagefind needs: where to fetch the index from, and
  * what to prefix the URLs it stores with.
@@ -130,6 +138,11 @@ export function sortVersions(labels) {
     return [...labels].sort((a, b) => {
         if (a === 'dev') return -1;
         if (b === 'dev') return 1;
+        const [coreA, coreB] = [a, b].map((label) => label.replace(PRERELEASE_SUFFIX, ''));
+        // Under one version number, the final version is newer than its alphas.
+        if (coreA === coreB && isPrereleaseVersion(a) !== isPrereleaseVersion(b)) {
+            return isPrereleaseVersion(a) ? 1 : -1;
+        }
         return b.localeCompare(a, undefined, { numeric: true });
     });
 }
