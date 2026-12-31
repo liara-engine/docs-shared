@@ -46,14 +46,13 @@ per page with `sidebar.order` in the front matter.
 ## 2. The manifest <Badge text="required" variant="danger" />
 
 `manifest.json` drives the version selector, the compatibility badges, and the
-`/<repo>/latest/` redirect. Two schema versions are still read side by side;
-the navbar detects which one it is reading from the presence of
-`manifest_version`.
+`/<repo>/latest/` redirect. Write a v2 manifest. The v1 format is still read,
+because old tags carry it and can be rebuilt; what tells the two apart is the
+presence of `manifest_version`.
 
-<Aside type="caution" title="v1 is deprecated">
-The v1 manifest is deprecated. It is still read, but support for it ends at
-**v0.1** — the milestone the meta repository tags `v1.0.0` — and a module
-still on v1 stops building then. Migrating is four edits: §2.1.
+<Aside type="caution" title="v1 is retired">
+CI refuses a pull request whose manifest declares the v1 schema. Migrating is
+four edits: §2.1.
 </Aside>
 
 <Tabs syncKey="manifest">
@@ -107,12 +106,12 @@ Other fields worth knowing:
   registry, which become informational once a module ships a v2 manifest.
 
 </TabItem>
-<TabItem label="v1 — deprecated">
+<TabItem label="v1 — retired">
 
 Validated against `module-manifest.schema.json`. No `manifest_version` or
 `kind`; the module's ABI role comes from `modules-registry.json` instead.
-Documented here because modules and published tags still carry it, not because
-it is a choice — see §2.1.
+Documented here because published tags still carry it, not because it is a
+choice: see §2.1.
 
 ```json title="manifest.json"
 {
@@ -138,11 +137,10 @@ Only major-level precision — or minor-level, for a `0.x` ABI — is meaningful
 Declaring `"0.2.0"` means every `0.2.x` release is compatible. Declaring
 `"0.2.1"` additionally marks `0.2.0` as degraded rather than compatible.
 
-<Aside type="danger" title="v1 has a deadline">
-v1 is read until **v0.1** (`liara` tagged `v1.0.0`) and not after. Until then
-nothing breaks and a v1 manifest keeps building; after it, a build that finds
-one fails. New modules write v2 — it is stricter, it carries `kind`, and it
-can annotate a version — and existing ones have §2.1.
+<Aside type="note" title="Refused when new, read when old">
+The refusal is a pull request check, and a rebuild does not go through it: the
+builder and the navigation index read v1 for as long as a tag that carries it
+can be rebuilt.
 </Aside>
 
 </TabItem>
@@ -191,11 +189,9 @@ The highlighted lines are the ones that changed. Nothing else in the module is
 affected — the pages, the `Doxyfile` and the CI caller stay as they are, and
 the next build publishes from the new manifest.
 
-<Aside type="caution" title="Old tags do not migrate themselves">
+<Aside type="note" title="Old tags do not migrate themselves">
 `rebuild-version.yml` reads the manifest from the tag it is rebuilding, so an
-old tag keeps its v1 manifest forever. Rebuild whatever you still want
-refreshed — an old release that should pick up a theme change, say — while
-both formats are read
+old tag keeps its v1 manifest forever, and still builds from it
 ([CI and deployment](../ci-and-deployment/#4-rebuilding-versions)).
 </Aside>
 
