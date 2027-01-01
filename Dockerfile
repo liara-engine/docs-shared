@@ -81,7 +81,7 @@ RUN chmod +x /usr/local/bin/build-docs \
     && chmod +x /opt/liara/tools/* \
     && npm ci --prefix /working \
     && chown -R 1000:1000 /working \
-    && chmod -R 755 /working
+    && chmod -R a+rwX /working
 
 ENV NPM_CONFIG_CACHE=/tmp/.npm \
     NPM_CONFIG_UPDATE_NOTIFIER=false \
