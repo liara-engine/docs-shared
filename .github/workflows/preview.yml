@@ -21,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Check the ABI verdicts of the navigation index
+        run: python3 tests/check-abi-verdicts.py
+
       - uses: docker/setup-buildx-action@v4
 
       - name: Build the builder from this pull request

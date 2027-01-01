@@ -103,8 +103,9 @@ Other fields worth knowing:
   `dev` may name one, when the module is being built against an ABI alpha.
 - A version's `note` (`"LTS"`, `"security fixes only"`) is shown under it in
   the version dropdown.
-- `kind` takes precedence over the module's `is_abi` / `meta` flags in the
-  registry, which become informational once a module ships a v2 manifest.
+- `kind` is the only place a module's role is written. The registry does not
+  repeat it, and the `contract` is what every other module's `abi` is judged
+  against.
 
 </TabItem>
 <TabItem label="v1 — deprecated">
@@ -159,7 +160,7 @@ the manifest it was built with until someone rebuilds it.
 |----------------------------------|---------------------------------------------------------------------|
 | `…/module-manifest.schema.json`  | `…/module-manifest-v2.schema.json`                                  |
 | —                                | `"manifest_version": 2`                                             |
-| —                                | `"kind"`, which supersedes the registry's `is_abi` and `meta` flags |
+| —                                | `"kind"`, what the repository is                                    |
 | —                                | `metadata.repo`, the GitHub repository name                         |
 | `"abi_compatibility": ["1.0.0"]` | `"abi": "1.0.0"`, or an array for several anchors                   |
 

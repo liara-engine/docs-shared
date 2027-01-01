@@ -183,9 +183,13 @@ def build(site: Path, registry_path: Path) -> dict:
 
 
 def abi_reference_versions(modules: list[dict]) -> list[str]:
-    """Published versions of the ABI module, which anchors are judged against."""
+    """Published versions of the ABI module, which anchors are judged against.
+
+    The ABI module is the one whose manifest says `"kind": "contract"`. The
+    registry does not repeat it.
+    """
     for module in modules:
-        if module.get("is_abi") and module.get("deployed"):
+        if module.get("kind") == "contract" and module.get("deployed"):
             return [label for label in module.get("order", []) if label != "dev"]
     return []
 
@@ -207,7 +211,7 @@ def annotate_compatibility(modules: list[dict], oracle: Path) -> None:
     """
     references = abi_reference_versions(modules)
     if not references:
-        print("warning: no deployed ABI module found; skipping compatibility",
+        print("warning: no deployed manifest is a `contract`; skipping ABI compatibility",
               file=sys.stderr)
         return
 
