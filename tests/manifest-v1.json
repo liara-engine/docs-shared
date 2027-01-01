@@ -1,0 +1,12 @@
+{
+  "$schema": "https://liara-engine.github.io/liara/schemas/module-manifest.schema.json",
+  "metadata": {
+    "name": "Manifest V1 Fixture",
+    "description": "The fixtures as an old tag would have shipped them, with a v1 manifest.",
+    "latest": "0.1.0"
+  },
+  "versions": {
+    "dev":   { "abi_compatibility": ["dev"] },
+    "0.1.0": { "abi_compatibility": ["0.2.0", "0.2.1"] }
+  }
+}

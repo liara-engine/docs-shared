@@ -128,6 +128,7 @@ changed" are the same event, which is why one workflow does both
 - hub/ the site's landing page — a small standalone Astro site
 - tools/ the site tools, run outside the Astro build (§7)
 - tests/fixtures/ a synthetic module, built by every pull request
+- tests/check-manifest-v1.sh builds it again from a v1 manifest
 - docs/ **the source of the guide you are reading**
 - Dockerfile the builder image
 - build-docs.sh its entry point
@@ -398,10 +399,11 @@ redeployed, not at the next build. And a build without network access cannot
 validate.
 </Aside>
 
-`module-manifest.schema.json` — the v1 module manifest — is deprecated. It is
-accepted until **v0.1**, the milestone the meta repository tags `v1.0.0`, and
-not after; `module-manifest-v2.schema.json` is what a manifest points at now
-([Authoring](../authoring-a-module/#21-migrating-from-v1-to-v2)).
+`module-manifest.schema.json`, the v1 module manifest, is retired. A pull
+request whose manifest declares it is refused, and
+`module-manifest-v2.schema.json` is what a manifest points at now
+([Authoring](../authoring-a-module/#21-migrating-from-v1-to-v2)). The file is
+still served because old tags declare it.
 
 ## 7. The site tools
 

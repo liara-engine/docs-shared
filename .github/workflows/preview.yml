@@ -58,6 +58,11 @@ jobs:
 
           sudo chown -R "$(id -u):$(id -g)" out
 
+      - name: Build them again from a v1 manifest, as an old tag would
+        env:
+          IMAGE: liara-documentation-builder:pr-${{ github.event.number }}
+        run: tests/check-manifest-v1.sh "$IMAGE"
+
       - name: Describe the build
         env:
           VERSION: pr-${{ github.event.number }}
