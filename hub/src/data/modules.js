@@ -2,7 +2,7 @@
  * Liara Engine — module cards.
  *
  * `modules-registry.json` (repository root) is the single source of truth
- * for a module's identity — key, repo, ABI/meta flags. It is also read
+ * for a module's identity: key, name, repo. It is also read
  * server-side, by tools/build-registry-index.py, to join in each module's
  * manifest at deploy time, and by the Starlight preset at build time.
  *
@@ -48,15 +48,18 @@ const PRESENTATION = {
     },
 };
 
-const nonMeta = (registry.modules ?? []).filter((module) => !module.meta);
-const missing = nonMeta.filter((module) => !PRESENTATION[module.key]);
+/** Listed in the registry for the navbar, and not engine modules. */
+const WITHOUT_CARD = ['meta-repo', 'docs-shared'];
+
+const modules = registry.modules ?? [];
+const missing = modules.filter((module) => !PRESENTATION[module.key] && !WITHOUT_CARD.includes(module.key));
 if (missing.length > 0) {
     console.warn(
         `[hub] modules-registry.json lists module(s) with no card in `
         + `src/data/modules.js: ${missing.map((module) => module.key).join(', ')}`);
 }
 
-export const MODULE_CARDS = nonMeta
+export const MODULE_CARDS = modules
     .filter((module) => PRESENTATION[module.key])
     .map((module) => ({ ...PRESENTATION[module.key], key: module.key, repo: module.repo,
         href: `/${module.repo}/dev/`, version: 'dev' }));
@@ -72,5 +75,3 @@ export const PLANNED_CARDS = [
     { title: 'Editor', description: 'Visual scene editor. Planned for the v1.x cycle.', icon: ICONS.editor },
     { title: 'Physics', description: 'Collision and rigid body dynamics. Planned for the v1.x cycle.', icon: ICONS.physics },
 ];
-
-export const ABI_REFERENCE_REPO = (registry.modules ?? []).find((module) => module.is_abi)?.repo ?? null;
