@@ -6,7 +6,7 @@
     "name": "Liara Engine Documentation Hub",
     "description": "The central hub for all documentation related to the Liara Engine, providing a unified interface and shared resources for all modules.",
     "repo": "docs-shared",
-    "latest": "1.2.0"
+    "latest": "1.3.0"
   },
   "versions": {
     "dev": {},
@@ -21,7 +21,11 @@
       "note": "Total rework with Astro for html generation"
     },
     "1.1.0": {},
-    "1.2.0": { "note": "Added support for pre-release versions" },
-    "1.3.0": { "note": "Sites built from a subdirectory" }
+    "1.2.0": {
+      "note": "Added support for pre-release versions"
+    },
+    "1.3.0": {
+      "note": "Sites built from a subdirectory"
+    }
   }
 }
