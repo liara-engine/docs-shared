@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0](https://github.com/liara-engine/docs-shared/compare/v1.2.0...v1.3.0) (2027-01-02)
+
+
+### Features
+
+* build a site from a subdirectory of a repository ([#42](https://github.com/liara-engine/docs-shared/issues/42)) ([31c9a72](https://github.com/liara-engine/docs-shared/commit/31c9a72b0c01b31c7300ad69db8972baca4bf841))
+
+
+### Bug Fixes
+
+* compute the abi verdicts of the navigation index again ([#40](https://github.com/liara-engine/docs-shared/issues/40)) ([188972b](https://github.com/liara-engine/docs-shared/commit/188972b77a52686c1fdbdd66a6a61a16c383601e))
+* name the sidebar groups after their index page ([#43](https://github.com/liara-engine/docs-shared/issues/43)) ([707217f](https://github.com/liara-engine/docs-shared/commit/707217f56d4bb2ed8aa1107091a6ba968cf46fb7))
+
 ## [1.2.0](https://github.com/liara-engine/docs-shared/compare/v1.1.0...v1.2.0) (2026-12-30)
 
 
