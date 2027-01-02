@@ -60,25 +60,28 @@ jobs:
 
           # This repository's own documentation always follows main, because
           # main is what the image was just built from.
-          targets=$(jq -nc --arg r "$SELF" '[{repo: $r, version: "dev"}]')
+          targets=$(jq -nc --arg r "$SELF" '[{repo: $r, version: "dev", source: $r, path: "."}]')
 
           if [ "$IS_TAG" = "true" ]; then
             targets=$(jq -c --arg r "$SELF" --arg v "${TAG#v}" \
-                        '. + [{repo: $r, version: $v}]' <<< "$targets")
+                        '. + [{repo: $r, version: $v, source: $r, path: "."}]' <<< "$targets")
 
             # A release changes the baked templates for everyone, so the pages
             # people actually read are refreshed with it: `dev` and `latest`
             # of every module the site already serves. Older releases are left
             # alone — they are rebuilt on demand, see rebuild-version.yml.
+            # `source` is for a site that is not at the root of a repository
+            # of its own name, such as the user guide.
             if index=$(curl -fsSL --retry 3 "${SITE}/registry-index.json"); then
               others=$(jq -c --arg self "$SELF" '[
                   .modules[]
                   | select(.deployed) | select(.repo != $self)
                   | .repo as $r | .latest as $l | (.versions // {}) as $vs
+                  | {repo: $r, source: (.source.repository // $r), path: (.source.path // ".")} as $site
                   | [ (if ($vs | has("dev")) and (($vs.dev.removed // false) | not)
-                       then {repo: $r, version: "dev"} else empty end),
+                       then $site + {version: "dev"} else empty end),
                       (if ($l // "") != "" and ((($vs[$l] // {}).removed // false) | not)
-                       then {repo: $r, version: $l} else empty end) ]
+                       then $site + {version: $l} else empty end) ]
                   | .[]
                 ]' <<< "$index")
               targets=$(jq -c --argjson others "$others" '. + $others' <<< "$targets")
@@ -115,7 +118,8 @@ jobs:
     with:
       image: ghcr.io/liara-engine/liara-documentation-builder:latest
       output-repository: liara-engine/liara-docs
-      source-repository: liara-engine/${{ matrix.target.repo }}
+      source-repository: liara-engine/${{ matrix.target.source }}
+      source-path: ${{ matrix.target.path }}
       repo: ${{ matrix.target.repo }}
       version: ${{ matrix.target.version }}
       docs-shared-ref: ${{ github.sha }}

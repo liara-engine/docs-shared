@@ -31,6 +31,15 @@
       "key": "platform",
       "name": "Platform",
       "repo": "liara-platform"
+    },
+    {
+      "key": "user",
+      "name": "User guide",
+      "repo": "user",
+      "source": {
+        "repository": "liara",
+        "path": "user"
+      }
     }
   ]
 }

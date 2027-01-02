@@ -177,6 +177,9 @@ The image only. The preview builds its own (§6).
 `rebuild-version.yml` → *Run workflow* → module, versions.
 
 `dev` builds the module's default branch; `X.Y.Z` builds the tag `vX.Y.Z`. The
+repository is the one of the same name, unless the registry gives the site a
+[`source`](../authoring-a-module/#22-a-site-built-from-a-subdirectory): `user`
+is built from `liara`. The
 result replaces what is deployed, at the same URL. The canonical manifest is
 left alone unless the rebuilt version is already the one it calls `latest`, so
 rebuilding an old release cannot roll `latest` backwards.

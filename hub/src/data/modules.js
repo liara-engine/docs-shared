@@ -48,8 +48,9 @@ const PRESENTATION = {
     },
 };
 
-/** Listed in the registry for the navbar, and not engine modules. */
-const WITHOUT_CARD = ['meta-repo', 'docs-shared'];
+/** Listed in the registry for the navbar, and not engine modules. The user
+ *  guide has its card in EXTRA_CARDS. */
+const WITHOUT_CARD = ['meta-repo', 'docs-shared', 'user'];
 
 const modules = registry.modules ?? [];
 const missing = modules.filter((module) => !PRESENTATION[module.key] && !WITHOUT_CARD.includes(module.key));
