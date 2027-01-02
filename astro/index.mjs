@@ -107,11 +107,16 @@ export function searchScope(base) {
 
 /**
  * Reads the module registry, wherever a copy of it can be found.
+ *
+ * The last candidate is the one that answers while pages are rendered: Astro
+ * has bundled this file into its output by then, so `HERE` is no longer the
+ * directory of the preset.
  */
-export function readRegistry() {
+export function readRegistry(cwd = process.cwd()) {
     const candidates = [
         resolve(HERE, 'registry.json'),
         resolve(HERE, '..', 'modules-registry.json'),
+        resolve(cwd, 'registry.json'),
     ];
     for (const path of candidates) {
         try {
@@ -121,6 +126,55 @@ export function readRegistry() {
         }
     }
     return { modules: [] };
+}
+
+/**
+ * Where the files of a site are.
+ *
+ * The first URL segment of a site is the name of its repository, and its files
+ * are at the root, unless the registry says otherwise: /user/ is built from
+ * `user/` in `liara`.
+ *
+ * @param {string} repo First URL segment of the site.
+ * @returns {{repository: string, path: string}} `path` is empty at the root.
+ */
+export function siteSource(repo) {
+    const source = (readRegistry().modules ?? []).find((module) => module.repo === repo)?.source;
+    return { repository: source?.repository ?? repo, path: source?.path ?? '' };
+}
+
+const CONTENT_ROOT = 'src/content/docs/';
+
+/** The files build-docs.sh takes from the root of a module into `about/`. */
+const ROOT_FILES = Object.freeze({
+    'README.md': 'README.md',
+    'CHANGELOG.md': 'CHANGELOG.md',
+    'CODE_OF_CONDUCT.md': 'CODE_OF_CONDUCT.md',
+    'LICENSE.md': 'LICENSE',
+});
+
+/**
+ * The GitHub page that edits a file of the documentation.
+ *
+ * Undoes the copies build-docs.sh makes, so the two have to agree. A page with
+ * no file behind it, such as the ones of the API reference, has no such URL.
+ *
+ * @param {string} repo First URL segment of the site.
+ * @param {string | undefined} filePath Path of the page in the builder image.
+ * @returns {string | undefined}
+ */
+export function editUrl(repo, filePath) {
+    if (!filePath?.startsWith(CONTENT_ROOT)) return undefined;
+
+    const [section, ...rest] = filePath.slice(CONTENT_ROOT.length).split('/');
+    const name = rest.join('/');
+    let file;
+    if (section === SECTIONS.guide) file = `docs/${name}`;
+    else if (section === SECTIONS.about) file = ROOT_FILES[name] ?? `about/${name}`;
+    else return undefined;
+
+    const { repository, path } = siteSource(repo);
+    return `https://github.com/liara-engine/${repository}/edit/main/${path ? `${path}/` : ''}${file}`;
 }
 
 /**
@@ -165,8 +219,9 @@ function requireString(value, name) {
  * @param {object}  options
  * @param {Function} options.starlight  The `@astrojs/starlight` integration
  *                                      factory, imported by the consumer.
- * @param {string}  options.repo         GitHub repository name, e.g. `liara-core`.
- *                                       Also the first URL segment of the site.
+ * @param {string}  options.repo         First URL segment of the site, e.g. `liara-core`.
+ *                                       Also the name of its GitHub repository,
+ *                                       unless the registry gives it a `source`.
  * @param {string}  options.title        Human-readable site title.
  * @param {string}  options.description  One-line description for metadata.
  * @param {boolean} [options.api=true]   Whether this module ships an API reference.
@@ -235,11 +290,10 @@ export function liaraDocs(options = {}) {
         social: [{
             icon: 'github',
             label: 'GitHub',
-            href: `https://github.com/liara-engine/${repo}`,
+            href: `https://github.com/liara-engine/${siteSource(repo).repository}`,
         }],
-        editLink: {
-            baseUrl: `https://github.com/liara-engine/${repo}/edit/main/docs/`,
-        },
+        // Sets the "Edit page" link, which `editLink` cannot express.
+        routeMiddleware: '@liara/starlight-preset/route-data',
         components: {
             SiteTitle: '@liara/starlight-preset/components/SiteTitle.astro',
             Banner: '@liara/starlight-preset/components/VersionBanner.astro',

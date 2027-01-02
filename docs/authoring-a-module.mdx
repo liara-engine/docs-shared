@@ -87,6 +87,7 @@ to the ABI:
 | `contract` | This repository's versions **are** ABI versions | no `abi`, optional `note` |
 | `module` / `host` | Targets one or more ABI versions | `abi` required |
 | `infrastructure` | No ABI relation at all | no `abi`, optional `note` |
+| `guide` | Documentation published as a site of its own (§2.2) | no `abi`, optional `note` |
 
 An `abi` is either a bare version (`"abi": "1.0.0"`) or an array of anchors
 (`"abi": ["1.0.0", "2.0.0"]`) when a version is deliberately built against
@@ -163,7 +164,7 @@ the manifest it was built with until someone rebuilds it.
 | `"abi_compatibility": ["1.0.0"]` | `"abi": "1.0.0"`, or an array for several anchors                   |
 
 `kind` is the only one that needs a decision; the **v2** tab above lists the
-three values and what each does to `versions`. A `contract` manifest then drops
+values and what each does to `versions`. A `contract` manifest then drops
 `abi` — its own versions *are* the ABI — and so does an `infrastructure` one,
 which has no ABI relation at all; a `module` or `host` manifest must carry it
 on every version.
@@ -195,6 +196,34 @@ the next build publishes from the new manifest.
 old tag keeps its v1 manifest forever, and still builds from it
 ([CI and deployment](../ci-and-deployment/#4-rebuilding-versions)).
 </Aside>
+
+### 2.2 A site built from a subdirectory
+
+A site is normally the root of the repository that names its URL. The user
+guide is not: `/user/` is built from `user/` in `liara`. Its registry entry
+says so with a `source`:
+
+```json title="modules-registry.json"
+{
+  "key": "user",
+  "name": "User guide",
+  "repo": "user",
+  "source": { "repository": "liara", "path": "user" }
+}
+```
+
+`repo` is still the first URL segment. `path` is the directory holding
+`manifest.json` and `docs/`, laid out as in §1. The GitHub link, the "Edit
+page" links and the rebuild workflows follow `source`.
+
+Three things are then the repository's job, in its own workflow files:
+
+- `reusable-docs.yml` and `reusable-docs-preview.yml` are called with
+  `repo: user` and `source-path: user`;
+- so is `reusable-docs-preview-cleanup.yml`, with `repo: user`, or the preview
+  outlives its pull request;
+- `reusable-validate-manifest.yml` is given the second manifest in
+  `extra-manifests`, since it only looks at the root one by default.
 
 ## 3. The prose guide
 

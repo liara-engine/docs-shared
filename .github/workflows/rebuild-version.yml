@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       module:
-        description: 'Module repository name, e.g. liara-core'
+        description: 'First URL segment of the site: a module repository name, e.g. liara-core, or user for the user guide'
         required: true
         type: string
 
@@ -64,8 +64,31 @@ jobs:
     outputs:
       versions: ${{ steps.parse.outputs.versions }}
       count: ${{ steps.parse.outputs.count }}
+      source: ${{ steps.source.outputs.source }}
+      path: ${{ steps.source.outputs.path }}
+
+    permissions:
+      contents: read
 
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: modules-registry.json
+          sparse-checkout-cone-mode: false
+
+      # A site is built from the root of the repository of the same name,
+      # unless the registry gives it a `source`.
+      - id: source
+        env:
+          MODULE: ${{ inputs.module }}
+        run: |
+          set -Eeuo pipefail
+          jq -r --arg m "$MODULE" '
+              ([.modules[] | select(.repo == $m)][0] // {}) as $site
+              | "source=\($site.source.repository // $m)",
+                "path=\($site.source.path // ".")"
+            ' modules-registry.json | tee -a "$GITHUB_OUTPUT"
+
       - id: parse
         env:
           RAW: ${{ inputs.version }}
@@ -120,7 +143,8 @@ jobs:
     with:
       image: ${{ inputs.image }}
       output-repository: liara-engine/liara-docs
-      source-repository: liara-engine/${{ inputs.module }}
+      source-repository: liara-engine/${{ needs.plan.outputs.source }}
+      source-path: ${{ needs.plan.outputs.path }}
       source-ref: ${{ inputs.ref }}
       repo: ${{ inputs.module }}
       version: ${{ matrix.version }}

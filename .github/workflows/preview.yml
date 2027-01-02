@@ -66,6 +66,11 @@ jobs:
           IMAGE: liara-documentation-builder:pr-${{ github.event.number }}
         run: tests/check-manifest-v1.sh "$IMAGE"
 
+      - name: Check that the sites link to the files they were built from
+        env:
+          IMAGE: liara-documentation-builder:pr-${{ github.event.number }}
+        run: tests/check-site-source.sh "$IMAGE"
+
       - name: Describe the build
         env:
           VERSION: pr-${{ github.event.number }}

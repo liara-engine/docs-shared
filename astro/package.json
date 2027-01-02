@@ -25,6 +25,7 @@
   "exports": {
     ".": "./index.mjs",
     "./package.json": "./package.json",
+    "./route-data": "./route-data.mjs",
     "./api": "./api/loader.mjs",
     "./styles/tokens.css": "./styles/tokens.css",
     "./styles/theme.css": "./styles/theme.css",
@@ -47,6 +48,7 @@
   },
   "files": [
     "index.mjs",
+    "route-data.mjs",
     "api",
     "styles",
     "components",
